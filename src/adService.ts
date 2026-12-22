@@ -1,3 +1,4 @@
+import { GREENUS_ADS } from './greenusAds';
 import type { AdCreative, AdCreativeMap, AdResponse, AdSlotKey, RoundAd } from './types/Ad.type';
 
 const REFRESH_INTERVAL = 60000; // 60 seconds
@@ -24,6 +25,12 @@ export class AdService {
   }
 
   async init(): Promise<void> {
+    // 그리너스 핀볼 추첨기: API 주소가 비어 있으면 서버 대신 고정 소재를 쓴다
+    if (!this._apiBase) {
+      this._ads = GREENUS_ADS;
+      this.onUpdate?.();
+      return;
+    }
     await this.fetchAds();
     this._startPeriodicRefresh();
   }

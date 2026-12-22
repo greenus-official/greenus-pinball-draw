@@ -26,12 +26,8 @@ const roulette = new Roulette();
 const isLocalhost = ['localhost', '127.0.0.1'].includes(location.hostname);
 // 개발 중 `?mockAds` 로 열면 가짜 광고 서버(scripts/mock-ads.mjs)를 쓴다. 값으로 포트를 줄 수 있다 (?mockAds=3100)
 const mockAdsParam = isLocalhost ? new URLSearchParams(location.search).get('mockAds') : null;
-const adApiBase =
-  mockAdsParam !== null
-    ? `http://localhost:${mockAdsParam || '3100'}`
-    : isLocalhost
-      ? 'http://localhost:3000'
-      : 'https://marblerouletteshop.com';
+// 그리너스 핀볼 추첨기: 원본 광고 서버를 쓰지 않는다(빈 값 = greenusAds.ts 고정 소재)
+const adApiBase = mockAdsParam !== null ? `http://localhost:${mockAdsParam || '3100'}` : '';
 const adService = new AdService(adApiBase);
 
 // 소재를 시작 버튼 누른 뒤에 받으면 프리롤이 로고 없이 떴다가 늦게 채워진다. 미리 받아둔다
@@ -41,7 +37,8 @@ adService.init();
 
 (window as any).roulette = roulette;
 // 맵 공유마당 API 는 광고와 같은 서버에 있다
-const mapApiBase = isLocalhost ? 'http://localhost:3000' : 'https://marblerouletteshop.com';
+// 그리너스 핀볼 추첨기: 원본 맵 공유마당 서버에 플레이 기록을 보내지 않는다(기본 맵만 사용)
+const mapApiBase = '';
 
 // index.html 이 초기화할 때 부른다
 (window as any).initMapSelector = (onMapChange: () => void, toast: (key: string) => void) =>

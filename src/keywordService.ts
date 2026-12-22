@@ -23,6 +23,8 @@ export class KeywordService {
   }
 
   async init(): Promise<void> {
+    // 그리너스 핀볼 추첨기: 원본 서버의 키워드 스킨을 받지 않는다(외부 연결 없음)
+    return;
     await this.fetchKeywords();
     this._startPeriodicRefresh();
   }

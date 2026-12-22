@@ -1,5 +1,5 @@
 {
-  "name": "roulette",
+  "name": "greenus-pinball-draw",
   "version": "1.0.0",
   "license": "MIT",
   "devDependencies": {
@@ -14,7 +14,7 @@
   "scripts": {
     "lint": "biome check --fix src/",
     "dev": "parcel index.html --port 1235",
-    "build": "parcel build index.html --public-url /roulette/ && node scripts/build-sw.js",
+    "build": "parcel build index.html --public-url /greenus-pinball-draw/",
     "simulate": "tsx scripts/simulate.ts",
     "mock-ads": "node scripts/mock-ads.mjs"
   },

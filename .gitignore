@@ -12,3 +12,10 @@ custom.html
 preview.html
 scripts/build-custom.sh
 .mock-ads
+
+# greenus local
+.serve-*.log
+.serve.pid
+.test-shots/
+package-lock.json
+.gh-login.log
