@@ -390,6 +390,7 @@ export class RouletteRenderer {
     });
     this.ctx.restore();
     this.onAfterScene();
+    if (this._theme.snow) this.renderSnow();
 
     uiObjects.forEach((obj) => obj.render(this.ctx, renderParameters, this.width, this.height));
     renderParameters.particleManager.render(this.ctx);
@@ -400,6 +401,35 @@ export class RouletteRenderer {
       this._displayCtx.drawImage(this._sceneCanvas, 0, 0, this._canvas.width, this._canvas.height);
     }
     this.renderAdOverlay(renderParameters);
+  }
+
+  // 그리너스 추가: 눈 내리는 효과(화면 좌표, 장면 위에 옅게)
+  private _snow: { x: number; y: number; r: number; v: number; s: number; p: number }[] = [];
+  private _snowAt = 0;
+  private renderSnow() {
+    const w = this.width, h = this.height;
+    const now = performance.now();
+    const dt = this._snowAt ? Math.min(0.1, (now - this._snowAt) / 1000) : 0;
+    this._snowAt = now;
+    if (this._snow.length === 0) {
+      for (let i = 0; i < 140; i++) {
+        this._snow.push({ x: Math.random() * w, y: Math.random() * h, r: 1 + Math.random() * 2.6, v: 25 + Math.random() * 55, s: 0.5 + Math.random() * 1.5, p: Math.random() * 6.28 });
+      }
+    }
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.fillStyle = 'rgba(255,255,255,0.75)';
+    for (const f of this._snow) {
+      f.y += f.v * dt;
+      f.p += f.s * dt;
+      const x = f.x + Math.sin(f.p) * 12;
+      if (f.y > h + 5) { f.y = -5; f.x = Math.random() * w; }
+      ctx.globalAlpha = 0.35 + 0.4 * (f.r / 3.6);
+      ctx.beginPath();
+      ctx.arc(x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
   }
 
   private renderEntities(entities: MapEntityState[]) {

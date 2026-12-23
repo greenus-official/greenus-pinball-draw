@@ -7,11 +7,15 @@ export class VideoRecorder {
 
   private chunks: Blob[] = [];
 
-  constructor(canvas: HTMLCanvasElement) {
+  constructor(canvas: HTMLCanvasElement, audio?: MediaStream | null) {
     this.targetCanvas = canvas;
-    this.videoStream = this.targetCanvas.captureStream();
+    const video = this.targetCanvas.captureStream();
+    // 그리너스 추가: 부딪힘 효과음도 영상에 같이 녹음
+    this.videoStream = new MediaStream([...video.getVideoTracks(), ...(audio ? audio.getAudioTracks() : [])]);
+    const mime = ['video/webm;codecs=vp8,opus', 'video/webm'].find((m) => MediaRecorder.isTypeSupported?.(m));
     this.mediaRecorder = new MediaRecorder(this.videoStream, {
       videoBitsPerSecond: 6000000,
+      ...(audio && mime ? { mimeType: mime, audioBitsPerSecond: 160000 } : {}),
     });
   }
 
@@ -33,7 +37,7 @@ export class VideoRecorder {
         const d = new Date();
 
         downloadLink.href = videoUrl;
-        downloadLink.download = `marble_roulette_${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}.mp4`;
+        downloadLink.download = `greenus_pinball_${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}.mp4`;
         downloadLink.click();
         downloadLink.remove();
         URL.revokeObjectURL(videoUrl);

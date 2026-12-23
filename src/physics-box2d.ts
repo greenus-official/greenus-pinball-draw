@@ -13,6 +13,12 @@ export class Box2dPhysics implements IPhysics {
 
   private deleteCandidates: Box2D.b2Body[] = [];
 
+  // 효과음용 충돌 감지(그리너스 추가): 한 스텝 동안 중력으로 설명되지 않는 속도 변화 = 부딪힘
+  private prevVel: { [id: number]: { x: number; y: number } } = {};
+  private lastImpactAt: { [id: number]: number } = {};
+  private impacts: { id: number; strength: number }[] = [];
+  private simTime = 0;
+
   async init(): Promise<void> {
     this.Box2D = await Box2DFactory();
     this.gravity = new this.Box2D.b2Vec2(0, 10);
@@ -124,6 +130,7 @@ export class Box2dPhysics implements IPhysics {
 
   removeMarble(id: number): void {
     const marble = this.marbleMap[id];
+    delete this.prevVel[id];
     if (marble) {
       this.world.DestroyBody(marble);
       delete this.marbleMap[id];
@@ -177,6 +184,31 @@ export class Box2dPhysics implements IPhysics {
     }
   }
 
+  private detectImpacts(dt: number) {
+    this.simTime += dt;
+    for (const key in this.marbleMap) {
+      const id = Number(key);
+      const body = this.marbleMap[id];
+      if (!body.IsEnabled()) continue;
+      const v = body.GetLinearVelocity();
+      const prev = this.prevVel[id];
+      this.prevVel[id] = { x: v.x, y: v.y };
+      if (!prev) continue;
+      const dx = v.x - prev.x;
+      const dy = v.y - prev.y - this.gravity.y * dt; // 중력으로 늘어난 몫은 뺀다
+      const strength = Math.sqrt(dx * dx + dy * dy);
+      if (strength < 1 || this.simTime - (this.lastImpactAt[id] ?? -1) < 0.05) continue;
+      this.lastImpactAt[id] = this.simTime;
+      this.impacts.push({ id, strength });
+    }
+  }
+
+  drainImpacts(): { id: number; strength: number }[] {
+    const out = this.impacts;
+    this.impacts = [];
+    return out;
+  }
+
   // contact 목록에는 AABB만 겹친 contact도 섞여 있고, 새 contact가 맨 앞에 붙으므로 전체를 순회해야 한다.
   private isTouchingAny(body: Box2D.b2Body): boolean {
     const { getPointer } = this.Box2D;
@@ -193,6 +225,7 @@ export class Box2dPhysics implements IPhysics {
     this.deleteCandidates = [];
 
     this.world.Step(deltaSeconds, 6, 2);
+    this.detectImpacts(deltaSeconds);
 
     for (let i = this.entities.length - 1; i >= 0; i--) {
       const entity = this.entities[i];

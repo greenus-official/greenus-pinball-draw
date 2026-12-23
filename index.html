@@ -195,6 +195,7 @@
 
     document.querySelector('#btnStart').addEventListener('click', () => {
       if (!ready) return;
+      window.roulette.unlockSound && window.roulette.unlockSound(); // 그리너스: 클릭 안에서 소리 허락
       gtag && gtag('event', 'start', {
         'event_category': 'roulette',
         'event_label': 'start',
@@ -224,6 +225,27 @@
         window.roulette.start();
       }
     });
+
+    // 그리너스 추가: 효과음·크리스마스 테마 (주소에 ?theme=christmas, ?sound=0 도 가능)
+    (() => {
+      const q = new URLSearchParams(location.search);
+      const snd = document.querySelector('#chkImpactSound');
+      const xmas = document.querySelector('#chkChristmas');
+      if (q.get('sound') === '0') snd.checked = false;
+      if (q.get('theme') === 'christmas') xmas.checked = true;
+      const bgm = document.querySelector('#selBgm');
+      if (['none', 'jingle', 'wewish', 'silent'].includes(q.get('bgm'))) bgm.value = q.get('bgm');
+      bgm.addEventListener('change', () => window.roulette.setBgm(bgm.value, true));
+      const apply = () => {
+        window.roulette.setImpactSound(snd.checked);
+        window.roulette.setTheme(xmas.checked ? 'christmas' : 'dark');
+        window.roulette.setBgm(bgm.value);
+      };
+      snd.addEventListener('change', apply);
+      xmas.addEventListener('change', apply);
+      const wait = () => (window.roulette && window.roulette.setTheme ? apply() : setTimeout(wait, 100));
+      wait();
+    })();
 
     document.querySelector('#chkAutoRecording').addEventListener('change', (e) => {
       window.options.autoRecording = e.target.matches(':checked');
@@ -351,6 +373,29 @@
             <span data-trans>Recording</span>
           </label>
           <input type="checkbox" id="chkAutoRecording" />
+        </div>
+        <div class='toggle-item'>
+          <label for='chkImpactSound'>
+            <span>효과음</span>
+          </label>
+          <input type="checkbox" id="chkImpactSound" checked />
+        </div>
+        <div class='toggle-item'>
+          <label for='chkChristmas'>
+            <span>크리스마스</span>
+          </label>
+          <input type="checkbox" id="chkChristmas" />
+        </div>
+        <div class='toggle-item'>
+          <label for='selBgm'>
+            <span>배경음</span>
+          </label>
+          <select id="selBgm">
+            <option value="none">없음</option>
+            <option value="jingle">징글벨</option>
+            <option value="wewish">위 위시 유 어 메리 크리스마스</option>
+            <option value="silent">고요한 밤</option>
+          </select>
         </div>
         <div class='toggle-item'>
           <label for='chkSkill'>

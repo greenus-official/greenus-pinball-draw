@@ -20,6 +20,8 @@ import type { UIObject } from './UIObject';
 import { bound } from './utils/bound.decorator';
 import { parseName, shuffle } from './utils/utils';
 import { VideoRecorder } from './utils/videoRecorder';
+import { impactSound } from './impactSound';
+import { christmasMusic } from './christmasMusic';
 import { drawZoomZones, zoomZoneIntensity } from './zoomZone';
 
 /** 입력 범위를 실제 구슬 수에 맞춰 자른다. 범위를 넘기면 뒤쪽이 잘린다 */
@@ -147,6 +149,7 @@ export class Roulette extends EventTarget {
     while (this._elapsed >= this._updateInterval) {
       simSeconds += interval;
       this.physics.step(interval);
+      this._playImpacts();
       this._updateMarbles(this._updateInterval, timeScale);
       this._particleManager.update(this._updateInterval);
       this._updateEffects(this._updateInterval);
@@ -229,6 +232,34 @@ export class Roulette extends EventTarget {
       : null;
   }
 
+  // 그리너스 추가: 부딪힘 효과음(세기에 따라 강약). 추첨 중일 때만.
+  private _playImpacts() {
+    const hits = this.physics.drainImpacts ? this.physics.drainImpacts() : [];
+    if (!this._isRunning) return;
+    for (const h of hits) impactSound.play(h.strength, h.id);
+  }
+
+  private _bgmPreview = 0;
+  /** 배경음 고르기: none | jingle | wewish | silent. 추첨 중이 아니면 6초 미리 듣기 */
+  public setBgm(id: string, preview = false) {
+    christmasMusic.select(id);
+    if (!preview || this._isRunning) return;
+    impactSound.unlock();
+    christmasMusic.start();
+    window.clearTimeout(this._bgmPreview);
+    this._bgmPreview = window.setTimeout(() => {
+      if (!this._isRunning) christmasMusic.stop(0.8);
+    }, 6000);
+  }
+
+  public unlockSound() {
+    impactSound.unlock();
+  }
+
+  public setImpactSound(on: boolean) {
+    impactSound.enabled = on;
+  }
+
   private _updateMarbles(deltaTime: number, timeScale: number) {
     if (!this._stage) return;
 
@@ -307,6 +338,7 @@ export class Roulette extends EventTarget {
         detail: { winner: this._result[0].name, winners: this._result.map((m) => m.name) },
       })
     );
+    christmasMusic.stop(1.2); // 그리너스: 당첨이 정해지면 배경음을 천천히 줄임
     setTimeout(() => {
       this._recorder.stop();
     }, 1000);
@@ -362,7 +394,7 @@ export class Roulette extends EventTarget {
   }
 
   private async _init() {
-    this._recorder = new VideoRecorder(this._renderer.canvas);
+    this._recorder = new VideoRecorder(this._renderer.canvas, impactSound.stream);
 
     this.physics = new Box2dPhysics();
     await this.physics.init();
@@ -481,6 +513,9 @@ export class Roulette extends EventTarget {
   }
 
   public start() {
+    impactSound.unlock();
+    window.clearTimeout(this._bgmPreview);
+    christmasMusic.start();
     this._isRunning = true;
     this._winnerRange = clipWinnerRange(options.winnerRange, this._marbles.length);
     this._camera.startFollowingMarbles();

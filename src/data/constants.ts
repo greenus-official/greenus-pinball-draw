@@ -92,4 +92,40 @@ export const Themes: Record<string, ColorTheme> = {
     winnerOutline: 'black',
     winnerText: 'white',
   },
+  // 그리너스 추가: 크리스마스 테마(밤하늘 + 눈 + 빨강·초록·금색 장애물 + 장식 공 구슬)
+  christmas: {
+    background: '#07142b',
+    marbleLightness: 62,
+    marbleWinningBorder: '#ffd54f',
+    skillColor: '#fff3c4',
+    coolTimeIndicator: '#ff5252',
+    entity: {
+      box: {
+        fill: '#ff4d4d',
+        outline: '#ff4d4d',
+        bloom: '#ff1f1f',
+        bloomRadius: 14,
+      },
+      circle: {
+        fill: '#ffd54f',
+        outline: '#ffd54f',
+        bloom: '#ffb300',
+        bloomRadius: 16,
+      },
+      polyline: {
+        fill: '#7dffa8',
+        outline: '#7dffa8',
+        bloom: '#19d36b',
+        bloomRadius: 14,
+      },
+    },
+    rankStroke: '',
+    minimapBackground: '#0d2240',
+    minimapViewport: '#ffd54f',
+    winnerBackground: 'rgba(7, 20, 43, 0.6)',
+    winnerOutline: 'black',
+    winnerText: '#fff7e0',
+    snow: true,
+    ornament: true,
+  },
 };

@@ -167,6 +167,7 @@ export class Marble {
       });
     } else {
       this._drawMarbleBody(ctx);
+      if (this.theme.ornament) this._drawOrnament(ctx);
     }
 
     ctx.shadowColor = '';
@@ -180,6 +181,24 @@ export class Marble {
     if (options.useSkills) {
       this._renderCoolTime(ctx, zoom);
     }
+  }
+
+  // 그리너스 추가: 크리스마스 장식 공(위에 금색 고리 + 왼쪽 위 반짝임)
+  private _drawOrnament(ctx: CanvasRenderingContext2D) {
+    const r = this.size / 2;
+    transformGuard(ctx, () => {
+      ctx.fillStyle = 'rgba(255,255,255,0.55)';
+      ctx.beginPath();
+      ctx.arc(this.x - r * 0.35, this.y - r * 0.35, r * 0.28, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffd54f';
+      ctx.fillRect(this.x - r * 0.28, this.y - r * 1.18, r * 0.56, r * 0.3);
+      ctx.strokeStyle = '#ffd54f';
+      ctx.lineWidth = r * 0.12;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y - r * 1.28, r * 0.16, 0, Math.PI * 2);
+      ctx.stroke();
+    });
   }
 
   private _drawName(ctx: CanvasRenderingContext2D, zoom: number) {

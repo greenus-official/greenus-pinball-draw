@@ -25,4 +25,7 @@ export interface IPhysics {
   start(): void;
 
   step(deltaSeconds: number): void;
+
+  /** 지난번 이후 생긴 충돌(그리너스 추가: 효과음용). strength = 속도 변화(m/s) */
+  drainImpacts?(): { id: number; strength: number }[];
 }
